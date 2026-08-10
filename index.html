@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>PRISM RUSH</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PRISM RUSH">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#080c1a">
+<meta name="description" content="60秒で決着する3Dカジュアル陣取りアクション">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+
+  <!-- ===== ゲーム中HUD ===== -->
+  <div id="hud" class="off">
+    <div class="topcenter">
+      <div id="timer">1:30</div>
+      <div id="terr">
+        <i id="fill1"></i><i id="fill2"></i>
+        <span id="pct1">0</span><span id="pct2">0</span>
+        <div id="coreicons"><b></b><b></b><b></b></div>
+      </div>
+    </div>
+    <div class="pcard p1" id="card1">
+      <div class="pname"><em></em><span>AXEL</span></div>
+      <div class="hpbar"><i></i></div>
+      <div class="enbar"><i></i><u>OVERDRIVE</u></div>
+    </div>
+    <div class="pcard p2" id="card2">
+      <div class="pname"><em></em><span>RUBI</span></div>
+      <div class="hpbar"><i></i></div>
+      <div class="enbar"><i></i><u>OVERDRIVE</u></div>
+    </div>
+    <button id="pausebtn" aria-label="PAUSE">❚❚</button>
+  </div>
+
+  <!-- ===== タッチ操作 ===== -->
+  <div id="touch" class="off"></div>
+
+  <!-- ===== 中央メッセージ ===== -->
+  <div id="callout"></div>
+  <div id="flash"></div>
+  <div id="vig"></div>
+
+  <!-- ===== 画面 ===== -->
+  <section id="title" class="screen">
+    <div class="logo">
+      <span class="l1">PRISM</span><span class="l2">RUSH</span>
+      <div class="tagline">60秒で決着する 3D 陣取りアクション</div>
+    </div>
+    <div class="menu">
+      <button class="mbtn primary" data-go="cpu"><b>PLAY</b><small>CPU BATTLE</small></button>
+      <button class="mbtn" data-go="local"><b>LOCAL 2 PLAYER</b><small>1台で2人対戦</small></button>
+      <button class="mbtn" data-go="howto"><b>HOW TO PLAY</b><small>あそびかた</small></button>
+      <button class="mbtn" data-go="settings"><b>SETTINGS</b><small>設定</small></button>
+    </div>
+    <div class="foot"><span id="installhint"></span></div>
+  </section>
+
+  <section id="howto" class="screen off">
+    <h2>HOW TO PLAY</h2>
+    <div class="sheet">
+      <div class="row"><div class="k stick"></div><div class="v"><b>うごく</b>画面の左下あたりを押した所にスティックが出ます。指を離すまでどこでもOK。</div></div>
+      <div class="row"><div class="k a">✦</div><div class="v"><b>アタック</b>まわりのマスを一気に自分の色に。当たった相手は<em>ふっとぶ</em>。</div></div>
+      <div class="row"><div class="k d">»</div><div class="v"><b>ダッシュ</b>前方へ高速移動。通った道を塗る。移動にも回避にも。</div></div>
+      <div class="row"><div class="k g">⛨</div><div class="v"><b>ガード</b>押しっぱなしで防御。<em>攻撃される直前に出すとジャストガード</em>でエナジー大。</div></div>
+      <div class="row"><div class="k o">◈</div><div class="v"><b>オーバードライブ</b>エナジー満タンで自動発動。6秒間、攻撃範囲と速度が大アップ。</div></div>
+      <div class="row"><div class="k c">◎</div><div class="v"><b>コア</b>3つある円盤に乗って占領。持っている間、周りを自動で塗り続ける。1つでタイル6枚ぶん。</div></div>
+      <div class="row"><div class="k f">!</div><div class="v"><b>FEVER</b>残り15秒は塗り性能が激増。<em>最後まで何が起こるかわからない。</em></div></div>
+      <div class="row"><div class="k w">★</div><div class="v"><b>勝利条件</b>時間切れの時点で、より多くのエリアを持っていた方の勝ち。</div></div>
+    </div>
+    <button class="mbtn back" data-go="title">BACK</button>
+  </section>
+
+  <section id="settings" class="screen off">
+    <h2>SETTINGS</h2>
+    <div class="sheet">
+      <div class="srow"><label>CPU の強さ</label>
+        <div class="seg" id="segDiff">
+          <button data-v="EASY">EASY</button><button data-v="NORMAL">NORMAL</button><button data-v="HARD">HARD</button>
+        </div>
+      </div>
+      <div class="srow"><label>試合時間</label>
+        <div class="seg" id="segTime">
+          <button data-v="60">60秒</button><button data-v="90">90秒</button><button data-v="120">120秒</button>
+        </div>
+      </div>
+      <div class="srow"><label>BGM</label><input type="range" id="volMusic" min="0" max="100" value="55"></div>
+      <div class="srow"><label>効果音</label><input type="range" id="volSfx" min="0" max="100" value="85"></div>
+      <div class="srow"><label>画面のゆれ</label>
+        <div class="seg" id="segShake"><button data-v="1">ON</button><button data-v="0">OFF</button></div>
+      </div>
+      <div class="srow"><label>画質</label>
+        <div class="seg" id="segQual"><button data-v="high">きれい</button><button data-v="low">なめらか</button></div>
+      </div>
+    </div>
+    <button class="mbtn back" data-go="title">BACK</button>
+  </section>
+
+  <section id="pause" class="screen off dim">
+    <h2>PAUSE</h2>
+    <div class="menu">
+      <button class="mbtn primary" data-go="resume"><b>RESUME</b><small>つづける</small></button>
+      <button class="mbtn" data-go="restart"><b>RESTART</b><small>やりなおす</small></button>
+      <button class="mbtn" data-go="quit"><b>QUIT</b><small>タイトルへ</small></button>
+    </div>
+  </section>
+
+  <section id="result" class="screen off dim">
+    <div id="resultTitle">WIN</div>
+    <div id="resultSub"></div>
+    <div id="resultBars">
+      <div class="rb p1"><span class="n">AXEL</span><div class="b"><i></i></div><span class="s">0</span></div>
+      <div class="rb p2"><span class="n">RUBI</span><div class="b"><i></i></div><span class="s">0</span></div>
+    </div>
+    <div id="resultStats"></div>
+    <div class="menu row2">
+      <button class="mbtn primary" data-go="rematch"><b>REMATCH</b><small>もう一回</small></button>
+      <button class="mbtn" data-go="quit"><b>TITLE</b><small>タイトルへ</small></button>
+    </div>
+  </section>
+
+  <div id="rotate" class="off"><div>📱<br>iPad を <b>横向き</b> にしてください</div></div>
+  <div id="boot"><div class="bootlogo">PRISM RUSH</div><div class="bootbar"><i></i></div></div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
