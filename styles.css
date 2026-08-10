@@ -99,7 +99,7 @@ html,body{
 .sheet .k.c{ background:linear-gradient(180deg,#d8b8ff,#9a6bff); color:#1c0a3a; }
 .sheet .k.f{ background:linear-gradient(180deg,#ff9bbb,#ff4d7d); color:#3a0417; }
 .sheet .k.w{ background:linear-gradient(180deg,#fff2a8,#ffd23d); color:#3a2c00; }
-.sheet .k.stick{ background:radial-gradient(circle at 50% 50%,#cfe0ff 0 34%,#233055 36% 100%); }
+.sheet .k.mv{ background:radial-gradient(circle at 50% 50%,#cfe0ff 0 34%,#233055 36% 100%); }
 .sheet .v{ font-size:14.5px; line-height:1.5; opacity:.88; }
 .sheet .v b{ display:block; font-size:15.5px; letter-spacing:.08em; margin-bottom:1px; color:#fff; }
 .sheet .v em{ font-style:normal; color:#ffd23d; }

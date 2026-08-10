@@ -76,9 +76,9 @@ volSfx.addEventListener('change', () => { saveSettings(settings); audio.ui(); })
 function go(where) {
   switch (where) {
     case 'cpu':
-      audio.start(); ui.hideAll(); game.startMatch('cpu'); break;
+      audio.start(); ui.hideAll(); game.startMatch('cpu'); firstHint(); break;
     case 'local':
-      audio.start(); ui.hideAll(); game.startMatch('local'); break;
+      audio.start(); ui.hideAll(); game.startMatch('local'); firstHint(); break;
     case 'howto': audio.ui(); ui.show('howto'); break;
     case 'settings': audio.ui(); ui.show('settings'); break;
     case 'title':
@@ -88,6 +88,22 @@ function go(where) {
     case 'quit': audio.uiBack(); ui.show('title'); game.enterTitle(); ui.setTouchVisible(false); break;
     case 'rematch': audio.start(); ui.hideAll(); game.startMatch(game.mode); break;
   }
+}
+
+// 初回だけ操作のヒントを出す
+function firstHint() {
+  try {
+    if (localStorage.getItem('prismrush.played')) return;
+    localStorage.setItem('prismrush.played', '1');
+  } catch (_) {}
+  setTimeout(() => {
+    if (game.phase !== 'play') return;
+    ui.say('スティックで移動', '✦ でまわりを塗る', '#1fd8ff', 2.6);
+  }, 1800);
+  setTimeout(() => {
+    if (game.phase !== 'play') return;
+    ui.say('時間切れのとき', 'エリアが多い方の勝ち', '#ffd23d', 2.6);
+  }, 5200);
 }
 
 document.addEventListener('click', (e) => {
